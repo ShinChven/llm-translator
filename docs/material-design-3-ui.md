@@ -439,8 +439,9 @@ Use a full-height side-panel page.
 Fields:
 
 - Name: filled text field.
-- Icon: searchable Unicode emoji picker rendered with the system emoji font,
-  plus a directly editable emoji field.
+- Icon: tonal icon button showing the action's Material icon. It opens a
+  dialog with a search field and a grid of icon buttons; arrow keys move
+  through the grid and the current icon is shown selected.
 - Role prompt: outlined multiline text field.
 - Command prompt: outlined multiline text field.
 - Output format: segmented button.

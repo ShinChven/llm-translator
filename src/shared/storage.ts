@@ -1,3 +1,4 @@
+import { normalizeActionIcon } from "./action-icons";
 import {
   DEFAULT_MODELS,
   DEFAULT_SETTINGS,
@@ -71,7 +72,7 @@ function mergeSettings(value?: Partial<AppSettings>): AppSettings {
     ).map((action) => ({
       id: action.id,
       name: action.name,
-      icon: action.icon ?? "✨",
+      icon: normalizeActionIcon(action.icon),
       rolePrompt: action.rolePrompt ?? "",
       commandPrompt: action.commandPrompt ?? action.instruction ?? "",
       outputFormat: action.outputFormat ?? "text",
