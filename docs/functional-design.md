@@ -199,7 +199,7 @@ Users can create, edit, reorder, and delete custom actions.
 Each custom action contains:
 
 - Name.
-- Icon selected from the complete Unicode emoji picker or entered directly.
+- Icon chosen from a curated set of Material icons.
 - Role prompt.
 - Command prompt.
 - Output format.
@@ -221,21 +221,29 @@ Supported output formats:
 
 A custom action can use the global provider and model or define its own provider and model.
 
-The emoji picker uses native Unicode characters rendered by the operating
-system emoji font. It supports search, categories, skin tones, and the complete
-emoji catalog bundled with the extension. The Icon field also accepts pasted
-emoji so characters newly supported by the operating system remain usable.
+The icon picker offers about sixty Material icons suited to text actions
+(writing, language, reading, reasoning, code), searchable by name and by
+keywords such as "idea" or "math". Icons are drawn as inline SVG, so they look
+the same on every operating system and no icon font ships with the extension.
+
+Custom actions saved with an emoji icon by earlier versions are converted when
+settings load: common emoji map to their nearest icon (for example ✨ to
+`auto_awesome`, 📝 to `edit_note`, 💡 to `lightbulb`), and any other emoji
+becomes the default `auto_awesome`.
 
 Built-in actions can be reordered and can override provider, model, and reasoning settings. Built-in actions are always retained.
 
-Built-in actions use fixed default emoji:
+Built-in actions use fixed Material icons:
 
-- Translate: 🌐
-- Refine: ✨
-- Summarize: 📝
-- What: ❓
-- How: 🛠️
-- Why: 💡
+- Translate: `translate`
+- Refine: `auto_fix_high`
+- Summarize: `summarize`
+- What: `help`
+- How: `build`
+- Why: `lightbulb`
+
+Action chips show the icon before the label. A selected chip shows a check mark
+in its place, as Material 3 filter chips do.
 
 ## 6. Revising the Current Result
 

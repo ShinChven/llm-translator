@@ -1,6 +1,4 @@
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -16,7 +14,6 @@ import {
   ButtonGroup,
   Card,
   ChipSet,
-  Dialog,
   FilterChip,
   Icon,
   IconButton,
@@ -56,6 +53,7 @@ import {
   speechModelOptions,
   speechProviderLabel,
 } from "../shared/constants";
+import { DEFAULT_ACTION_ICON } from "../shared/action-icons";
 import { isSpeechProviderReady } from "../providers/speech";
 import {
   VOICE_GENDER_LABELS,
@@ -87,6 +85,7 @@ import type {
   SpeechProviderSettings,
   ThemePreference,
 } from "../shared/types";
+import { ActionIconField } from "./ActionIconField";
 import { Markdown } from "./Markdown";
 import { ShareMenu } from "./ShareMenu";
 import { ShortcutHint } from "./ShortcutHint";
@@ -99,12 +98,6 @@ type View = "process" | "settings";
 
 const PAGE_ACCESS_ORIGINS = ["http://*/*", "https://*/*"];
 
-const ActionEmojiPicker = lazy(() =>
-  import("./ActionEmojiPicker").then((module) => ({
-    default: module.ActionEmojiPicker,
-  })),
-);
-
 function makeId(): string {
   return crypto.randomUUID();
 }
@@ -114,7 +107,7 @@ type EditableCustomAction = Omit<CustomAction, "id">;
 function emptyCustomAction(): EditableCustomAction {
   return {
     name: "",
-    icon: "✨",
+    icon: DEFAULT_ACTION_ICON,
     rolePrompt: "",
     commandPrompt: "",
     outputFormat: "text",
@@ -796,16 +789,8 @@ function ProcessView({
   const actionChip = (id: ActionId, icon: string, label: string) => (
     <FilterChip
       key={id}
-      label={
-        <>
-          {icon && (
-            <span className="action-emoji" aria-hidden="true">
-              {icon}
-            </span>
-          )}
-          {label}
-        </>
-      }
+      icon={icon}
+      label={label}
       selected={actionId === id}
       onClick={() => onActionChange(id)}
     />
@@ -1552,11 +1537,7 @@ function SettingsView({
               <Card variant="outlined" className="custom-action-card" key={action.id}>
                 <div className="custom-action-card__heading">
                   <Text as="h3" variant="title-small" emphasized>
-                    {action.icon && (
-                      <span className="action-emoji" aria-hidden="true">
-                        {action.icon}
-                      </span>
-                    )}
+                    <Icon className="action-icon" name={action.icon} size={20} />
                     {action.name || "Untitled action"}
                   </Text>
                   <div className="custom-action-controls">
@@ -1924,8 +1905,6 @@ function CustomActionFields({
   settings,
   onChange,
 }: CustomActionFieldsProps) {
-  const [emojiPickerOpen, setEmojiPickerOpen] = useState(false);
-
   const actionModels = action.provider
     ? Array.from(
         new Set(
@@ -1940,24 +1919,9 @@ function CustomActionFields({
   return (
     <div className="custom-action-fields">
       <div className="custom-action-primary-fields">
-        <TextField
-          variant="outlined"
-          className="emoji-field"
-          label="Icon"
-          aria-label="Action emoji"
-          inputMode="text"
-          placeholder="✨"
+        <ActionIconField
           value={action.icon}
-          onValueChange={(icon) => onChange({ icon })}
-          trailingIcon={
-            <IconButton
-              aria-haspopup="dialog"
-              icon="mood"
-              label="Choose action emoji"
-              tooltip
-              onClick={() => setEmojiPickerOpen(true)}
-            />
-          }
+          onChange={(icon) => onChange({ icon })}
         />
         <TextField
           variant="outlined"
@@ -1968,38 +1932,6 @@ function CustomActionFields({
           onValueChange={(name) => onChange({ name })}
         />
       </div>
-
-      <Dialog
-        className="emoji-dialog"
-        headline="Choose emoji"
-        open={emojiPickerOpen}
-        onClose={() => setEmojiPickerOpen(false)}
-        actions={
-          <Button variant="text" onClick={() => setEmojiPickerOpen(false)}>
-            Close
-          </Button>
-        }
-      >
-        <Suspense
-          fallback={
-            <div className="emoji-picker-loading">
-              <LoadingIndicator aria-label="Loading emoji" />
-            </div>
-          }
-        >
-          <ActionEmojiPicker
-            theme={settings.theme}
-            onSelect={(emoji) => {
-              onChange({ icon: emoji });
-              setEmojiPickerOpen(false);
-            }}
-          />
-        </Suspense>
-        <Text variant="body-small" color="on-surface-variant">
-          Uses your system emoji font. You can also paste any emoji into the
-          Icon field.
-        </Text>
-      </Dialog>
 
       <TextField
         variant="outlined"

@@ -350,12 +350,12 @@ export const BUILT_IN_ACTIONS: Array<{
   icon: string;
   label: string;
 }> = [
-  { id: "translate", icon: "🌐", label: "Translate" },
-  { id: "refine", icon: "✨", label: "Refine" },
-  { id: "summarize", icon: "📝", label: "Summarize" },
-  { id: "what", icon: "❓", label: "What" },
-  { id: "how", icon: "🛠️", label: "How" },
-  { id: "why", icon: "💡", label: "Why" },
+  { id: "translate", icon: "translate", label: "Translate" },
+  { id: "refine", icon: "auto_fix_high", label: "Refine" },
+  { id: "summarize", icon: "summarize", label: "Summarize" },
+  { id: "what", icon: "help", label: "What" },
+  { id: "how", icon: "build", label: "How" },
+  { id: "why", icon: "lightbulb", label: "Why" },
 ];
 
 export const LANGUAGES = [

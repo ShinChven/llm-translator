@@ -159,10 +159,10 @@ body {
   scrollbar-width: none;
 }
 
-.action-emoji {
-  margin-inline-end: 6px;
-  font-size: 1.1em;
-  line-height: 1;
+.custom-action-card__heading .action-icon {
+  margin-inline-end: 8px;
+  color: var(--md-sys-color-on-surface-variant);
+  vertical-align: -4px;
 }
 
 /* Languages */
@@ -489,12 +489,9 @@ body {
 
 .custom-action-primary-fields {
   display: grid;
-  grid-template-columns: 116px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
   gap: 8px;
-}
-
-.emoji-field input {
-  font-size: 20px;
 }
 
 .custom-action-option-fields {
@@ -503,25 +500,24 @@ body {
   gap: 8px;
 }
 
-.emoji-dialog .EmojiPickerReact {
-  --epr-bg-color: transparent;
-  --epr-category-label-bg-color: var(--md-sys-color-surface-container-high);
-  --epr-hover-bg-color: var(--md-sys-color-secondary-container);
-  --epr-focus-bg-color: var(--md-sys-color-secondary-container);
-  --epr-highlight-color: var(--md-sys-color-primary);
-  --epr-search-input-bg-color: var(--md-sys-color-surface-container-highest);
-  --epr-search-input-text-color: var(--md-sys-color-on-surface);
-  --epr-text-color: var(--md-sys-color-on-surface);
-  max-width: 100%;
-  margin-bottom: 12px;
-  border: 0;
-  font-family: inherit;
+/* Room for the outlined field's floating label, which the dialog's scrolling
+   content would clip. Padding, since the dialog zeroes its first child's margin. */
+.action-icon-search {
+  padding-top: 8px;
 }
 
-.emoji-picker-loading {
+.action-icon-grid {
   display: grid;
-  min-height: 240px;
-  place-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  justify-items: center;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+.action-icon-empty {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
 }
 
 /* Result content: Markdown and the dictionary entry */
