@@ -1,3 +1,6 @@
+import { SPEECH_PROVIDER_DEFINITIONS } from "./constants";
+import type { SpeechProviderId } from "./types";
+
 /**
  * No speech provider exposes voice gender as data: Google publishes only a
  * character word per voice, OpenAI publishes nothing, and the Web Speech API
@@ -75,6 +78,18 @@ export const OPENAI_VOICES: readonly VoiceOption[] = [
   { id: "onyx", gender: "male", character: "Deep" },
   { id: "verse", gender: "male", character: "Versatile" },
 ];
+
+/** The cloud engine's voices that `model` accepts. */
+export function cloudVoiceOptions(
+  provider: Exclude<SpeechProviderId, "webspeech">,
+  model: string,
+): readonly VoiceOption[] {
+  const voices = provider === "gemini" ? GEMINI_VOICES : OPENAI_VOICES;
+  const accepted = SPEECH_PROVIDER_DEFINITIONS[provider].models.find(
+    (option) => option.id === model,
+  )?.voices;
+  return accepted ? voices.filter((voice) => accepted.includes(voice.id)) : voices;
+}
 
 /**
  * Base names of the system voices Chrome commonly reports on macOS and
