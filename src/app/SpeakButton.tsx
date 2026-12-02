@@ -1,4 +1,4 @@
-import { Icon } from "./Icon";
+import { IconButton, LoadingIndicator } from "../m3";
 import type { Speaker } from "./use-speech";
 
 interface SpeakButtonProps {
@@ -22,18 +22,17 @@ export function SpeakButton({
   const title = active ? `Stop reading ${label}` : `Read ${label} aloud`;
 
   return (
-    <button
-      aria-label={title}
-      className={`icon-button small speak-button ${active ? "speaking" : ""}`}
+    <IconButton
+      className="speak-button"
       disabled={!text.trim() || !speaker.ready}
-      title={title}
+      icon="volume_up"
+      label={title}
+      selected={active}
+      selectedIcon={
+        loading ? <LoadingIndicator aria-hidden size={24} /> : "stop"
+      }
+      tooltip
       onClick={() => speaker.toggle(id, text, language)}
-    >
-      {loading ? (
-        <span className="speak-spinner" aria-hidden="true" />
-      ) : (
-        <Icon name={active ? "stop" : "volume-up"} size={20} />
-      )}
-    </button>
+    />
   );
 }

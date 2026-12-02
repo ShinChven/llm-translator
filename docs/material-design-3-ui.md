@@ -2,7 +2,8 @@
 
 > Version: 1.0  
 > Design system: Material Design 3  
-> Primary surface: Chrome side panel
+> Primary surface: Chrome side panel  
+> Implementation: Material 3 Expressive components vendored in [`src/m3/`](../src/m3/README.md) (app bar, filter chips, selects, text fields, connected button groups, cards, menus, dialog, snackbar, wavy progress and loading indicator).
 
 ## 1. Design Direction
 

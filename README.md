@@ -14,7 +14,7 @@ Your API keys stay in your browser profile. Requests go straight from Chrome to 
 - **Language exchange.** Swap source and target in one click to translate a result back.
 - **Custom actions.** Define your own prompts with `${text}`, `${sourceLang}` and `${targetLang}` placeholders, and optionally pin each to a specific provider and model.
 - **Text-to-speech.** Read the source or the result aloud, using Chrome's built-in speech engine or a cloud voice.
-- **Streaming results** and **Material Design 3** light and dark themes, following Chrome or pinned to one in Settings.
+- **Streaming results** and a **Material 3 Expressive** interface in light and dark, following Chrome or pinned to one in Settings.
 
 ## Screenshots
 
@@ -75,13 +75,15 @@ The five hosted providers are locked to their official domains. LiteLLM is the o
 
 The speech engine is chosen separately from the text model provider, so you can translate with one and listen with another.
 
-| Engine | Needs a key | Notes |
-| --- | --- | --- |
-| **Browser** (default) | No | Chrome's Web Speech API. Starts instantly, works offline, uses your system voices. |
-| Gemini | Gemini key | `gemini-3.1-flash-tts-preview`, 30 voices, broad language coverage. |
-| OpenAI | OpenAI key | `gpt-4o-mini-tts`, 13 voices. |
+| Engine | Needs a key | Models | Notes |
+| --- | --- | --- | --- |
+| **Browser** (default) | No | — | Chrome's Web Speech API. Starts instantly, works offline, uses your system voices. |
+| Gemini | Gemini key | `gemini-3.8-flash-tts` (default), `gemini-3.8-flash-lite-tts`, `gemini-3.1-flash-tts-preview` | 30 voices, broad language coverage. |
+| OpenAI | OpenAI key | `gpt-4o-mini-tts` (default), `tts-1-hd`, `tts-1` | 13 voices; the `tts-1` models take 9 of them. |
 
-Cloud engines stream audio as it is generated rather than waiting for the whole clip, and each finished clip is cached in memory, so replaying the same text costs nothing. A cloud engine is selectable only once its provider has a key.
+Cloud engines stream audio as it is generated rather than waiting for the whole clip, and each finished clip is cached in memory, so replaying the same text costs nothing. A cloud engine is selectable only once its provider has a key. Speech models found with **Discover available models** for that provider — a newly released TTS model, for example — are added to the model list too.
+
+Long text is read in segments of about a hundred seconds each, requested just ahead of playback and played back to back, so a long result is not cut off partway. If a segment still stops early, the rest is requested again from the start of the sentence where it stopped.
 
 Voices are grouped by gender to make them easier to choose between. No provider publishes gender as data, so that grouping is curated and approximate — preview a voice to confirm.
 
@@ -113,6 +115,8 @@ npm run dev        # rebuild on change
 npm run typecheck  # tsc --noEmit
 npm run build      # typecheck, then production build
 ```
+
+The interface is built from [Material 3 Expressive](https://github.com/ShinChven/m3-expressive) components whose source is copied into [`src/m3/`](./src/m3/README.md) rather than installed; that README lists the local changes to carry over when updating it.
 
 The product specification lives in [`docs/`](./docs/README.md) — start with [functional-design.md](./docs/functional-design.md) for the requirements and [provider-architecture.md](./docs/provider-architecture.md) for how providers are wired.
 

@@ -449,12 +449,16 @@ Official speech endpoints:
 | Gemini | `https://generativelanguage.googleapis.com` (`:streamGenerateContent`) |
 | OpenAI | `https://api.openai.com/v1/audio/speech` |
 
-A cloud engine is selectable only while its provider has an API key; otherwise its option is disabled. Each engine uses one fixed speech model, so no speech-model discovery is required:
+A cloud engine is selectable only while its provider has an API key; otherwise its option is disabled. Each engine offers a curated list of speech models, the first being the default:
 
-| Speech provider | Speech model |
+| Speech provider | Speech models |
 | --- | --- |
-| Gemini | `gemini-3.1-flash-tts-preview` |
-| OpenAI | `gpt-4o-mini-tts` |
+| Gemini | `gemini-3.8-flash-tts` (default), `gemini-3.8-flash-lite-tts`, `gemini-3.1-flash-tts-preview` (legacy preview) |
+| OpenAI | `gpt-4o-mini-tts` (default), `tts-1-hd`, `tts-1` |
+
+Speech models are not discovered separately. Any model whose identifier contains `tts`, among those found by "Discover available models" for the engine's text provider, is appended to the list, so a newly released speech model can be chosen without an extension update. A saved model that is no longer offered falls back to the default.
+
+`tts-1` and `tts-1-hd` accept only nine of OpenAI's thirteen voices (`alloy`, `ash`, `coral`, `echo`, `fable`, `nova`, `onyx`, `sage`, `shimmer`). The voice list follows the selected model, and switching to a model that does not accept the current voice selects the engine's default voice.
 
 ### 11.1 Streaming Playback
 
@@ -468,7 +472,9 @@ Implemented text-to-speech capabilities:
 
 - Play and stop, from the Source pane and the Result pane.
 - Speech-provider selection, independent of the text provider.
+- Speech-model selection per provider, including newer speech models found by model discovery.
 - Voice selection per provider, with the choice remembered for each provider separately.
+- Long text read as ordered segments that play continuously, resuming from the estimated stopping point if a segment stops early.
 - Voice preview, using a randomly chosen test phrase.
 - Voices grouped and labelled by gender. No provider publishes gender as data, so the labels are curated and presented as approximate. Voices that cannot be classified, such as the novelty system voices, are grouped separately rather than guessed at.
 
@@ -485,7 +491,7 @@ Speech behavior:
 - The generated audio recites the selected Source or Result content.
 - Only one item plays at a time. Starting one stops the other.
 - Stop cancels pending speech generation and playback.
-- Changing the speech provider or voice stops any current playback.
+- Changing the speech provider, model or voice stops any current playback.
 - A failed speech request does not change Source or Result.
 - The extension does not automatically switch to another speech provider after a failure.
 
@@ -493,12 +499,22 @@ Planned but not yet implemented:
 
 - Markdown formatting markers are removed before synthesis.
 - Code blocks and content marked as non-spoken are excluded.
-- Long text is processed as ordered segments and played continuously.
 - The interface identifies generated speech as AI-generated.
 
 Generated audio from a cloud engine is assembled into a WAV clip as it streams and cached in memory, keyed by speech provider, speech model, voice, and exact text. Replaying the same text with the same voice reuses the cached audio and issues no new request. The cache holds up to 50 MB and evicts least-recently-used entries beyond that. It is discarded when the side panel closes.
 
 Generated audio is temporary and is not stored in History.
+
+### 11.2 Long Text
+
+A single request cannot speak arbitrarily long text: Gemini TTS models stop at 16,384 output tokens (roughly ten minutes of audio) and tend to drift or stop early well before that, and `gpt-4o-mini-tts` accepts at most 2,000 input tokens. Cloud engines therefore split text into ordered segments of about a hundred seconds of speech each.
+
+- Length is measured as estimated speaking time: each Chinese, Japanese or Korean character counts as three Latin characters.
+- Segments break at paragraph boundaries where possible, then at sentence ends, then at clause punctuation, then between words, and only as a last resort inside a word.
+- Each segment is one request, streamed onto the same player, so the segments play back to back as one clip.
+- The next segment is requested once less than thirty seconds of audio remain queued. Requests are spread across playback instead of fired at once, which keeps them under per-minute rate limits, and stopping playback early wastes at most one request.
+
+A request can still stop partway: Gemini ends a stream with a finish reason other than `STOP`, or the connection drops after some audio has arrived. The audio carries no word timings, so the stopping point is estimated from how much audio arrived and the speaking pace measured on the segments that finished, trimmed by ten percent, and moved back to the start of the sentence it falls in. The rest of the segment is then requested from there. A resumed segment may repeat a sentence or two but does not skip text. A segment that still stops early after two resumes is abandoned, playback continues with the next segment, and the clip is not cached.
 
 ## 12. Vocabulary
 

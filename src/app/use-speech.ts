@@ -63,9 +63,10 @@ export function useSpeaker(settings: AppSettings | null): Speaker {
       ? settings.providers[definition.credentialProvider].apiKey.trim()
       : "";
   const voice = settings?.speech.providers[speechProvider].voice ?? "";
+  const model = settings?.speech.providers[speechProvider].model ?? "";
 
-  // A provider or voice change mid-playback would keep speaking the old voice.
-  useEffect(() => stop, [speechProvider, voice, stop]);
+  // A provider, model or voice change mid-playback would keep the old one speaking.
+  useEffect(() => stop, [speechProvider, model, voice, stop]);
 
   const play = useCallback(
     (id: string, text: string, language?: string) => {
@@ -79,13 +80,14 @@ export function useSpeaker(settings: AppSettings | null): Speaker {
       // Cached audio plays immediately, so skip the synthesizing indicator.
       setPending(
         speechProvider !== "webspeech" &&
-          !hasCachedSpeech(speechProvider, text, voice),
+          !hasCachedSpeech({ provider: speechProvider, model, voice, text }),
       );
 
       speak({
         provider: speechProvider,
         text,
         voice,
+        model,
         apiKey,
         language,
         signal: abort.signal,
@@ -104,7 +106,7 @@ export function useSpeaker(settings: AppSettings | null): Speaker {
           setPending(false);
         });
     },
-    [apiKey, ready, speechProvider, stop, voice],
+    [apiKey, model, ready, speechProvider, stop, voice],
   );
 
   const toggle = useCallback(

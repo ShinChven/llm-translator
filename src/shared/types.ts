@@ -44,6 +44,8 @@ export interface CustomAction {
 
 export interface SpeechProviderSettings {
   voice: string;
+  /** Empty for the browser engine, which has no model to choose. */
+  model: string;
 }
 
 export interface SpeechSettings {

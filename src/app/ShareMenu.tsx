@@ -1,5 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { Icon } from "./Icon";
+import {
+  IconButton,
+  MenuButton,
+  MenuDivider,
+  MenuGroup,
+  MenuItem,
+  useSnackbar,
+} from "../m3";
 
 type SharePlatform =
   | "x"
@@ -111,32 +117,7 @@ async function copyResult(result: string): Promise<boolean> {
 }
 
 export function ShareMenu({ result }: ShareMenuProps) {
-  const [open, setOpen] = useState(false);
-  const [notice, setNotice] = useState("");
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onPointerDown = (event: PointerEvent) => {
-      if (
-        event.target instanceof Node &&
-        !rootRef.current?.contains(event.target)
-      ) {
-        setOpen(false);
-      }
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  const snackbar = useSnackbar();
 
   const shareToPlatform = async (platform: SharePlatform) => {
     const destination = shareUrl(platform, result);
@@ -145,8 +126,7 @@ export function ShareMenu({ result }: ShareMenuProps) {
       : false;
 
     await chrome.tabs.create({ url: destination.url });
-    setOpen(false);
-    setNotice(
+    snackbar.show(
       copied
         ? destination.excerpted
           ? "The composer opened with an excerpt. The full result was copied."
@@ -161,8 +141,6 @@ export function ShareMenu({ result }: ShareMenuProps) {
         await navigator.share({
           text: result,
         });
-        setOpen(false);
-        setNotice("The system share sheet opened.");
         return;
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError") return;
@@ -170,8 +148,7 @@ export function ShareMenu({ result }: ShareMenuProps) {
     }
 
     const copied = await copyResult(result);
-    setOpen(false);
-    setNotice(
+    snackbar.show(
       copied
         ? "The result was copied for sharing."
         : "The system share sheet is unavailable.",
@@ -179,49 +156,35 @@ export function ShareMenu({ result }: ShareMenuProps) {
   };
 
   return (
-    <div className="share-control" ref={rootRef}>
-      <button
-        className={`icon-button small ${open ? "selected" : ""}`}
-        aria-expanded={open}
-        aria-haspopup="menu"
-        aria-label="Share result"
-        title="Share result"
-        onClick={() => setOpen((current) => !current)}
-      >
-        <Icon name="share" size={20} />
-      </button>
-
-      {open && (
-        <div className="share-menu" role="menu" aria-label="Share result to">
-          <div className="share-menu-heading">Share result</div>
-          {PLATFORMS.map((platform) => (
-            <button
-              key={platform.id}
-              role="menuitem"
-              onClick={() => void shareToPlatform(platform.id)}
-            >
+    <MenuButton
+      aria-label="Share result to"
+      placement="bottom-end"
+      trigger={(props) => (
+        <IconButton {...props} icon="share" label="Share result" tooltip />
+      )}
+    >
+      <MenuGroup label="Share result">
+        {PLATFORMS.map((platform) => (
+          <MenuItem
+            key={platform.id}
+            icon={
               <span
                 className={`social-mark ${platform.id}`}
                 aria-hidden="true"
               >
                 {platform.mark}
               </span>
-              {platform.label}
-            </button>
-          ))}
-          <div className="share-menu-divider" />
-          <button role="menuitem" onClick={() => void shareMore()}>
-            <span className="social-mark more" aria-hidden="true">
-              …
-            </span>
-            More apps
-          </button>
-        </div>
-      )}
-
-      <span className="visually-hidden" aria-live="polite">
-        {notice}
-      </span>
-    </div>
+            }
+            onSelect={() => void shareToPlatform(platform.id)}
+          >
+            {platform.label}
+          </MenuItem>
+        ))}
+      </MenuGroup>
+      <MenuDivider />
+      <MenuItem icon="more_horiz" onSelect={() => void shareMore()}>
+        More apps
+      </MenuItem>
+    </MenuButton>
   );
 }

@@ -4,10 +4,12 @@ import {
   PROVIDER_IDS,
   SPEECH_PROVIDER_IDS,
   STORAGE_KEYS,
+  defaultSpeechModel,
   isProviderId,
   isSpeechProviderId,
   isSummaryLength,
   isThemePreference,
+  speechModelOptions,
 } from "./constants";
 import type { AppSettings, CustomAction, PendingTask } from "./types";
 
@@ -86,6 +88,14 @@ function mergeSettings(value?: Partial<AppSettings>): AppSettings {
     ]);
     if (!selectableModels.has(providerSettings.model)) {
       providerSettings.model = DEFAULT_MODELS[provider];
+    }
+  }
+
+  for (const provider of SPEECH_PROVIDER_IDS) {
+    const speechSettings = merged.speech.providers[provider];
+    const models = speechModelOptions(provider, merged);
+    if (!models.some((model) => model.id === speechSettings.model)) {
+      speechSettings.model = defaultSpeechModel(provider);
     }
   }
 

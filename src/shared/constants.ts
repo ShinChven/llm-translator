@@ -136,14 +136,35 @@ export const SPEECH_PROVIDER_IDS: readonly SpeechProviderId[] = [
   "openai",
 ];
 
+export interface SpeechModelOption {
+  id: string;
+  note?: string;
+  /** Voice ids this model accepts, when it takes only part of the engine's set. */
+  voices?: readonly string[];
+}
+
 export interface SpeechProviderDefinition {
   id: SpeechProviderId;
   label: string;
   description: string;
   /** Text provider whose API key and host permission this engine reuses. */
   credentialProvider?: ProviderId;
-  model?: string;
+  /** Curated models, the default first. Empty when the engine has no model. */
+  models: readonly SpeechModelOption[];
 }
+
+/** tts-1 and tts-1-hd predate OpenAI's expanded voice set. */
+const OPENAI_LEGACY_TTS_VOICES = [
+  "alloy",
+  "ash",
+  "coral",
+  "echo",
+  "fable",
+  "nova",
+  "onyx",
+  "sage",
+  "shimmer",
+] as const;
 
 export const SPEECH_PROVIDER_DEFINITIONS: Record<
   SpeechProviderId,
@@ -154,6 +175,7 @@ export const SPEECH_PROVIDER_DEFINITIONS: Record<
     label: "Browser",
     description:
       "Chrome's built-in Web Speech API. Starts instantly, works offline, and needs no API key.",
+    models: [],
   },
   gemini: {
     id: "gemini",
@@ -161,17 +183,56 @@ export const SPEECH_PROVIDER_DEFINITIONS: Record<
     description:
       "Gemini TTS with 30 voices and broad language coverage. Audio streams as it is generated. Reuses your Gemini API key.",
     credentialProvider: "gemini",
-    model: "gemini-3.1-flash-tts-preview",
+    models: [
+      { id: "gemini-3.8-flash-tts", note: "Recommended" },
+      { id: "gemini-3.8-flash-lite-tts", note: "Faster, lower cost" },
+      { id: "gemini-3.1-flash-tts-preview", note: "Legacy preview" },
+    ],
   },
   openai: {
     id: "openai",
     label: "OpenAI",
     description:
-      "OpenAI Speech API with 13 voices. Audio streams as it is generated. Reuses your OpenAI API key.",
+      "OpenAI Speech API with up to 13 voices. Audio streams as it is generated. Reuses your OpenAI API key.",
     credentialProvider: "openai",
-    model: "gpt-4o-mini-tts",
+    models: [
+      { id: "gpt-4o-mini-tts", note: "Recommended" },
+      {
+        id: "tts-1-hd",
+        note: "Higher fidelity · 9 voices",
+        voices: OPENAI_LEGACY_TTS_VOICES,
+      },
+      {
+        id: "tts-1",
+        note: "Lowest latency · 9 voices",
+        voices: OPENAI_LEGACY_TTS_VOICES,
+      },
+    ],
   },
 };
+
+export function defaultSpeechModel(provider: SpeechProviderId): string {
+  return SPEECH_PROVIDER_DEFINITIONS[provider].models[0]?.id ?? "";
+}
+
+/**
+ * The curated models, then any speech model that "Discover available models"
+ * found for the engine's text provider, so a newly released model is
+ * selectable without waiting for an extension update.
+ */
+export function speechModelOptions(
+  provider: SpeechProviderId,
+  settings: AppSettings,
+): SpeechModelOption[] {
+  const { models, credentialProvider } = SPEECH_PROVIDER_DEFINITIONS[provider];
+  if (!credentialProvider) return [...models];
+
+  const curated = new Set(models.map((model) => model.id));
+  const discovered = settings.providers[credentialProvider].discoveredModels
+    .filter((id) => /tts/i.test(id) && !curated.has(id))
+    .map((id) => ({ id }));
+  return [...models, ...discovered];
+}
 
 /** Sampled at random so repeated voice previews stay distinguishable. */
 export const SPEECH_TEST_PHRASES = [
@@ -277,9 +338,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
     autoPlayResult: false,
     provider: "webspeech",
     providers: {
-      webspeech: { voice: "" },
-      gemini: { voice: "Kore" },
-      openai: { voice: "alloy" },
+      webspeech: { voice: "", model: "" },
+      gemini: { voice: "Kore", model: defaultSpeechModel("gemini") },
+      openai: { voice: "alloy", model: defaultSpeechModel("openai") },
     },
   },
 };
